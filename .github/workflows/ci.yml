@@ -1,0 +1,91 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-24.04, mode: release}
+          - {os: ubuntu-24.04, mode: sanitize}
+          - {os: macos-15, mode: release}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake --preset ${{ matrix.mode }}
+      - run: cmake --build --preset ${{ matrix.mode }} --parallel 3
+      - run: ctest --preset ${{ matrix.mode }}
+      - name: Build a program against the installed package
+        run: |
+          cmake --install build/${{ matrix.mode }} --prefix "$RUNNER_TEMP/install"
+          cmake -S tests/consumer -B "$RUNNER_TEMP/consumer" -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/install"
+          cmake --build "$RUNNER_TEMP/consumer" --parallel 3
+          "$RUNNER_TEMP/consumer/client_consumer"
+  thread:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the Clang sanitizer toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang libclang-rt-dev libstdc++-13-dev
+      # Use libstdc++. Ubuntu's libc++ lacks std::jthread by default, and TSan cannot see
+      # the shared_ptr synchronization inside its prebuilt library. Pin version 13: under TSan,
+      # 14.2 cannot compile std::timed_mutex with a steady_clock deadline.
+      - run: |
+          cmake --preset thread -DCMAKE_CXX_COMPILER=/usr/bin/clang++ \
+            -DCMAKE_CXX_FLAGS=--gcc-install-dir=/usr/lib/gcc/x86_64-linux-gnu/13
+      - run: cmake --build --preset thread --parallel 3
+      - run: ctest --preset thread
+  python:
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest supported version and a recent one.
+        python: ['3.10', '3.13']
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install "./python[test]"
+        env:
+          CMAKE_BUILD_PARALLEL_LEVEL: 3
+      - run: pytest python/tests
+  clang-tidy:
+    runs-on: ubuntu-24.04
+    env:
+      LLVM_VERSION: '23.1.6'
+      LLVM_ARCHIVE_SHA256: 59e14234f145927f982b50627e8bafaf2fca50151b7d973d6a0b40796ddcfe9a
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned LLVM
+        run: |
+          archive="$RUNNER_TEMP/llvm.tar.zst"
+          llvm="$RUNNER_TEMP/llvm"
+          curl --fail --silent --show-error --location --retry 3 --output "$archive" \
+            "https://github.com/llvm/llvm-project/releases/download/llvmorg-${LLVM_VERSION}/LLVM-${LLVM_VERSION}-Linux-X64.tar.zst"
+          printf '%s  %s\n' "$LLVM_ARCHIVE_SHA256" "$archive" | sha256sum --check --strict
+          mkdir -p "$llvm"
+          zstd -d --long=30 --stdout "$archive" \
+            | tar -xf - -C "$llvm" --strip-components=1 --exclude='*.a'
+          rm "$archive"
+      - run: cmake --preset release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+      # Only these checks fail the build. The rest of .clang-tidy is advice for local runs.
+      - name: Run clang-tidy on the client and its tests
+        run: |
+          checks='bugprone-narrowing-conversions,bugprone-signed-char-misuse,bugprone-sizeof-expression,bugprone-suspicious-semicolon'
+          "$RUNNER_TEMP/llvm/bin/run-clang-tidy" -quiet -j 3 -p build/release \
+            -clang-tidy-binary "$RUNNER_TEMP/llvm/bin/clang-tidy" \
+            -checks="-*,$checks" -warnings-as-errors="$checks" \
+            -header-filter="^$PWD/(include/gatekeeper|src|tests)/" \
+            "^$PWD/(src|tests)/.*\\.cpp$"

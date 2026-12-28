@@ -1,0 +1,11 @@
+{
+  "version": 5,
+  "cmakeMinimumRequired": {"major": 3, "minor": 24, "patch": 0},
+  "configurePresets": [
+    {"name": "release", "binaryDir": "${sourceDir}/build/release", "cacheVariables": {"CMAKE_BUILD_TYPE": "Release", "BUILD_TESTING": true}},
+    {"name": "sanitize", "inherits": "release", "binaryDir": "${sourceDir}/build/sanitize", "cacheVariables": {"CMAKE_BUILD_TYPE": "Debug", "GATEKEEPER_SANITIZERS": true, "CMAKE_CXX_FLAGS_DEBUG": "-g -O1"}},
+    {"name": "thread", "inherits": "release", "binaryDir": "${sourceDir}/build/thread", "cacheVariables": {"CMAKE_BUILD_TYPE": "Debug", "GATEKEEPER_THREAD_SANITIZER": true, "CMAKE_CXX_FLAGS_DEBUG": "-g -O1"}}
+  ],
+  "buildPresets": [{"name": "release", "configurePreset": "release"}, {"name": "sanitize", "configurePreset": "sanitize"}, {"name": "thread", "configurePreset": "thread"}],
+  "testPresets": [{"name": "release", "configurePreset": "release", "output": {"outputOnFailure": true}}, {"name": "sanitize", "configurePreset": "sanitize", "output": {"outputOnFailure": true}}, {"name": "thread", "configurePreset": "thread", "output": {"outputOnFailure": true}}]
+}

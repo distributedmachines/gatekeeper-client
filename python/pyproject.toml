@@ -1,0 +1,27 @@
+[build-system]
+requires = ["scikit-build-core==1.2.1"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "gatekeeper-client"
+version = "0.1.0"
+description = "Python bindings for the Gatekeeper robot client"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+dependencies = ["numpy>=1.23"]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "mypy>=1.11"]
+
+[tool.scikit-build]
+cmake.version = ">=3.24"
+cmake.build-type = "Release"
+# The C++ client's headers and static libraries stay out of the wheel.
+install.components = ["python"]
+# A folder of its own, so Python started in this directory imports the installed package
+# rather than these sources, which lack the compiled module.
+wheel.packages = ["package/gatekeeper_client"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

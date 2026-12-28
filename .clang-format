@@ -1,0 +1,14 @@
+BasedOnStyle: LLVM
+Standard: c++20
+IndentWidth: 4
+UseTab: Never
+ColumnLimit: 100
+LineEnding: LF
+InsertNewlineAtEOF: true
+
+# Keep short in-class helpers compact and expand nonempty out-of-class definitions.
+AllowShortFunctionsOnASingleLine: Inline
+
+# Keep include groups and hand-wrapped documentation intact.
+IncludeBlocks: Preserve
+ReflowComments: false

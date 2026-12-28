@@ -1,0 +1,13 @@
+@PACKAGE_INIT@
+set(GatekeeperClient_SOURCE_SHA "@GATEKEEPER_CLIENT_SOURCE_SHA@")
+set(GatekeeperClient_SOURCE_DIRTY @GATEKEEPER_CLIENT_SOURCE_DIRTY@)
+set(GatekeeperClient_SANITIZERS @GATEKEEPER_CLIENT_SANITIZERS_VALUE@)
+set(GatekeeperClient_SANITIZER_KIND "@GATEKEEPER_CLIENT_SANITIZER_KIND@")
+set(GatekeeperClient_CONFIGURATION "@CMAKE_BUILD_TYPE@")
+set(GatekeeperClient_INSTALL_LIBDIR "@CMAKE_INSTALL_LIBDIR@")
+set(GatekeeperClient_BOOST_VERSION "@GATEKEEPER_CLIENT_BOOST_VERSION@")
+set(GatekeeperClient_MSGPACK_VERSION "@GATEKEEPER_CLIENT_MSGPACK_VERSION@")
+include(CMakeFindDependencyMacro)
+find_dependency(Threads)
+include("${CMAKE_CURRENT_LIST_DIR}/GatekeeperClientTargets.cmake")
+check_required_components(GatekeeperClient)

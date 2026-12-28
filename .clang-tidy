@@ -1,0 +1,29 @@
+# Check correctness, lifetimes and costly copies. Leave style to clang-format.
+# CI enforces part of this list (.github/workflows/ci.yml). Review
+# ownership, contracts and tests before applying a fix-it. If a suppression is
+# needed, name the check locally and explain why the code is correct.
+InheritParentConfig: false
+Checks: >-
+  -*,
+  clang-analyzer-core.*,
+  clang-analyzer-cplusplus.*,
+  clang-analyzer-deadcode.DeadStores,
+  clang-analyzer-unix.Malloc,
+  bugprone-assert-side-effect,
+  bugprone-dangling-handle,
+  bugprone-inaccurate-erase,
+  bugprone-narrowing-conversions,
+  bugprone-signed-char-misuse,
+  bugprone-sizeof-expression,
+  bugprone-suspicious-semicolon,
+  bugprone-unused-raii,
+  bugprone-use-after-move,
+  performance-for-range-copy,
+  performance-move-const-arg,
+  performance-unnecessary-copy-initialization
+WarningsAsErrors: ''
+SystemHeaders: false
+FormatStyle: file
+CheckOptions:
+  # Moving a trivial value only copies it. Keep diagnostics for costly const moves.
+  performance-move-const-arg.CheckTriviallyCopyableMove: 'false'
