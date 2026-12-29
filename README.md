@@ -44,6 +44,7 @@ target_link_libraries(robot PRIVATE Gatekeeper::robot_client)
 ```
 
 [tests/consumer](tests/consumer) is a minimal program that uses the installed package.
+The [client guide](docs/SDK.md) is installed as `share/gatekeeper-client/SDK.md`.
 
 ## Documentation
 

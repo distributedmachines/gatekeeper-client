@@ -12,7 +12,7 @@ configure_package_config_file(cmake/GatekeeperClientConfig.cmake.in
   INSTALL_DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/GatekeeperClient")
 write_basic_package_version_file("${PROJECT_BINARY_DIR}/GatekeeperClientConfigVersion.cmake"
   VERSION "${PROJECT_VERSION}" COMPATIBILITY SameMajorVersion)
-install(FILES LICENSE THIRD_PARTY_NOTICES.md
+install(FILES LICENSE THIRD_PARTY_NOTICES.md docs/SDK.md
   DESTINATION "${CMAKE_INSTALL_DATADIR}/gatekeeper-client" COMPONENT gatekeeper-cpp-sdk)
 install(DIRECTORY licenses
   DESTINATION "${CMAKE_INSTALL_DATADIR}/gatekeeper-client" COMPONENT gatekeeper-cpp-sdk)

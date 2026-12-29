@@ -2,8 +2,8 @@
 
 ## Configure and connect
 
-See the [README](../README.md) for adding the client to a CMake project. Link
-`Gatekeeper::robot_client`. The [package test](../tests/consumer) shows a complete
+See the [README](https://github.com/distributedmachines/gatekeeper-client/blob/main/README.md) for adding the client to a CMake project. Link
+`Gatekeeper::robot_client`. The [package test](https://github.com/distributedmachines/gatekeeper-client/tree/main/tests/consumer) shows a complete
 example. The public headers document ownership, units, clock domains, and failure
 behavior.
 
@@ -12,7 +12,7 @@ The package also installs `Gatekeeper::openpi_payload` with
 `gatekeeper/robot_protocol/ingress.h` for the Gatekeeper server. They aren't part of
 the supported SDK and can change without notice. Don't use them in robot applications.
 
-Python programs can use the [Python bindings](../python/README.md), which wrap
+Python programs can use the [Python bindings](https://github.com/distributedmachines/gatekeeper-client/blob/main/python/README.md), which wrap
 both clients. The contracts and behavior below apply to them too.
 
 The SDK has two clients. Include `gatekeeper/robot_client/client.h` for either.
@@ -138,7 +138,7 @@ The SDK samples its clock under the lock that serializes installation. An
 available pull contains a numeric row, source identity and queue depth.
 
 Playback applies each chunk's effective limits, echoed in its outcome.
-[Timing and freshness limits](CONTRACTS.md) follows both limits
+[Timing and freshness limits](https://github.com/distributedmachines/gatekeeper-client/blob/main/docs/CONTRACTS.md) follows both limits
 through the server, installation and pulls. The two limits ask different questions:
 
 - Timing: did the answer arrive in time? It is checked once, at installation. It
